@@ -266,9 +266,13 @@ class PronoteGenericSensor(CoordinatorEntity, SensorEntity):
         else:
             self._attr_name = self._name
 
+        # A parent-account entry gets a " parent" suffix so it does not collide
+        # with a student-account entry for the same child.
+        suffix = " parent" if coordinator.data["account_type"] == "parent" else ""
+        device_name = f"{self.coordinator.data['child_info'].name}{suffix}"
         self._attr_device_info = DeviceInfo(
-            name=f"Pronote - {self.coordinator.data['child_info'].name}",
-            identifiers={(DOMAIN, self.coordinator.data["child_info"].name)},
+            name=f"Pronote - {device_name}",
+            identifiers={(DOMAIN, device_name)},
             manufacturer="Pronote",
             model=self.coordinator.data["child_info"].name,
         )
@@ -278,8 +282,7 @@ class PronoteGenericSensor(CoordinatorEntity, SensorEntity):
         )
         # Pin entity_id to the English slug so it stays stable regardless of the
         # localized (translated) entity name.
-        child_name = self.coordinator.data["child_info"].name
-        self.entity_id = f"sensor.{ha_slugify(f'Pronote - {child_name} {self._name}')}"
+        self.entity_id = f"sensor.{ha_slugify(f'Pronote - {device_name} {self._name}')}"
 
         if device_class is not None:
             self._attr_device_class = device_class

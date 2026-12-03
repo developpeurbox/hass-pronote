@@ -104,14 +104,18 @@ class PronoteServerStatusSensor(SensorEntity):
         # and device identifier match the data entities exactly.
         child_name = config_entry.data.get("child") or config_entry.title
         sensor_prefix = re.sub("[^A-Za-z]", "_", child_name.lower())
+        device_name = child_name
+        if config_entry.data.get("account_type") == "parent":
+            sensor_prefix += "_parent"
+            device_name = f"{child_name} parent"
 
         self._attr_unique_id = f"{DOMAIN}_{sensor_prefix}_server_status"
         # Pin the entity_id to the English slug so it stays ..._server_status
         # regardless of the backend language used to localize the name.
-        self.entity_id = f"sensor.{slugify(f'Pronote - {child_name} Server status')}"
+        self.entity_id = f"sensor.{slugify(f'Pronote - {device_name} Server status')}"
         self._attr_device_info = DeviceInfo(
-            name=f"Pronote - {child_name}",
-            identifiers={(DOMAIN, child_name)},
+            name=f"Pronote - {device_name}",
+            identifiers={(DOMAIN, device_name)},
             manufacturer="Pronote",
             model=child_name,
         )

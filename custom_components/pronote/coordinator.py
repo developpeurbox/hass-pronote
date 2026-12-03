@@ -286,7 +286,12 @@ class PronoteDataUpdateCoordinator(TimestampDataUpdateCoordinator):
             return None
 
         self.data["child_info"] = child_info
-        self.data["sensor_prefix"] = re.sub("[^A-Za-z]", "_", child_info.name.lower())
+        sensor_prefix = re.sub("[^A-Za-z]", "_", child_info.name.lower())
+        if config_data["account_type"] == "parent":
+            # Distinguish the parent-account entry from a student-account entry
+            # for the same child (otherwise unique_ids / entity_ids collide).
+            sensor_prefix += "_parent"
+        self.data["sensor_prefix"] = sensor_prefix
 
         # PRONOTE version of the establishment instance, exposed as a
         # diagnostic sensor. Read defensively: it is only there to help

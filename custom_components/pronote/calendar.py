@@ -63,7 +63,8 @@ class PronoteCalendar(CoordinatorEntity, CalendarEntity):
         """Initialize the ReCollect Waste entity."""
         super().__init__(coordinator, entry)
 
-        child_name = coordinator.data["child_info"].name
+        suffix = " parent" if coordinator.data["account_type"] == "parent" else ""
+        child_name = f"{coordinator.data['child_info'].name}{suffix}"
 
         # The device name ("Pronote - <child>") already identifies the child,
         # so the entity name is just the translated "Timetable".
@@ -74,8 +75,8 @@ class PronoteCalendar(CoordinatorEntity, CalendarEntity):
         # enabled, so new installs keep calendar.pronote_<child>.
         self.entity_id = f"calendar.{slugify(f'Pronote - {child_name}')}"
         self._attr_device_info = DeviceInfo(
-            name=f"Pronote - {self.coordinator.data['child_info'].name}",
-            identifiers={(DOMAIN, self.coordinator.data["child_info"].name)},
+            name=f"Pronote - {child_name}",
+            identifiers={(DOMAIN, child_name)},
             manufacturer="Pronote",
             model=self.coordinator.data["child_info"].name,
         )
